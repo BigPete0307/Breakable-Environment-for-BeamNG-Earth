@@ -59,7 +59,7 @@ local function buildStatePayload()
     statusText = (ok and type(txt) == 'string') and txt or 'Ready'
   end
   return {
-    version = '1.0.0',
+    version = '1.0.1',
     trees = cfg.trees,
     props = cfg.props,
     onEarth = isOnEarth(),
@@ -160,7 +160,7 @@ end
 M.onExtensionLoaded = function()
   loadSettings()
   loadEnv()
-  log('I', 'earth_breakable', 'Standalone Breakable Environment v1.0.0 ready (trees=' .. tostring(cfg.trees) .. ', props=' .. tostring(cfg.props) .. ')')
+  log('I', 'earth_breakable', 'Standalone Breakable Environment v1.0.1 ready (trees=' .. tostring(cfg.trees) .. ', props=' .. tostring(cfg.props) .. ')')
 end
 
 return M

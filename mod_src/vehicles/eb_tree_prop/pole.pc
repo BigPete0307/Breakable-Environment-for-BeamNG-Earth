@@ -1,0 +1,9 @@
+{
+ "format": 2,
+ "model": "eb_tree_prop",
+ "parts": {
+  "main": "eb_tree_prop",
+  "eb_tree_frame": "eb_tree_pole"
+ },
+ "vars": {}
+}

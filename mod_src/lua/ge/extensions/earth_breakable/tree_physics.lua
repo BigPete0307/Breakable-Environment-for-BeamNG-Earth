@@ -5,6 +5,7 @@ local model='eb_tree_prop'
 local owned={}
 local types={
   light={mass=72,r=.115,h=3.25},
+  pole={mass=90,r=.115,h=9.0},
   medium={mass=480,r=.24,h=5.1},
   heavy={mass=5200,r=.445,h=12.5},
   giant={mass=6000,r=.56,h=7,fixed=true}
@@ -43,19 +44,20 @@ local function sturdiness(shape,group)
   return 1.0
 end
 
-local lightProps={
-  streetlight_pedestrian=true,fr_lantern=true,polelamp=true,
-  rrcross=true,rrcross_eu=true,rrflash=true,rrflash_eu=true
+local poleProps={
+  streetlight=true,streetlight_straight_mast=true,streetlight_double_arm=true,
+  streetlight_pedestrian=true,eu_lamp_steel=true,fr_lantern=true,polelamp=true,
+  signal=true,signal_left=true,
+  rrcross=true,rrcross_eu=true,rrflash=true,rrflash_eu=true,
+  rrgate=true,rrgate_l=true,rrgate_eu=true,rrgate_eu_l=true
 }
 local mediumProps={
   pole=true,hvpole=true,fr_wood_pole=true,eu_wood_pole=true,pole_concrete_recessed=true,
-  signal=true,signal_left=true,streetlight=true,streetlight_straight_mast=true,
-  streetlight_double_arm=true,streetlight_high_mast=true,eu_lamp_steel=true,eu_lamp_concrete=true,
-  rrgate=true,rrgate_l=true,rrgate_eu=true,rrgate_eu_l=true
+  eu_lamp_concrete=true,streetlight_high_mast=true
 }
 
 local function kind(h,shape,group)
-  if lightProps[group] then return 'light' end
+  if poleProps[group] then return 'pole' end
   if mediumProps[group] then return 'medium' end
   if h>=20 then return 'giant' end
   local k=sturdiness(shape,group)
@@ -66,8 +68,8 @@ end
 
 function M.dimensions(h,shape,group) return types[kind(h,shape,group)] end
 
-local warmTargets={{'light',3},{'medium',2},{'heavy',1},{'giant',1}}
-local MAX_POOL=7
+local warmTargets={{'light',2},{'pole',2},{'medium',2},{'heavy',1},{'giant',1}}
+local MAX_POOL=8
 
 function M.owns(id)
   if not id then return false end

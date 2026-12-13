@@ -940,7 +940,8 @@ local function beginFreeFall6DOF(a)
   local spd=math.sqrt(a.vx*a.vx+a.vy*a.vy+a.vz*a.vz)
   if spd>24 then local k=24/spd;a.vx,a.vy,a.vz=a.vx*k,a.vy*k,a.vz*k end
   local wspd=math.sqrt(a.wx*a.wx+a.wy*a.wy+a.wz*a.wz)
-  if wspd>10 then local k=10/wspd;a.wx,a.wy,a.wz=a.wx*k,a.wy*k,a.wz*k end
+  local maxW=a.isPole and 4.2 or 10
+  if wspd>maxW then local k=maxW/wspd;a.wx,a.wy,a.wz=a.wx*k,a.wy*k,a.wz*k end
   -- Ensure a nearly-upright broken trunk starts tipping naturally in impact direction
   if wspd<.45 and a.b22>.25 then
     a.wx=a.wx-a.dy*1.1
@@ -1382,7 +1383,8 @@ local function extraContact(s,tiles,t,o,p,q,speed,nx,ny)
   local home=it:getTransform()*MatrixF(true)
   local side=(dx*ny-dy*nx)>=0 and -1 or 1
   local kick=math.min(12,math.max(1.8,hitSpd*(u.mass<=100 and .48 or u.mass<=600 and .35 or .22)))
-  local spin=math.max(.85,math.min(5.2,2.4*transferred*math.min(p.up,1.1)/(h*h)+hitSpd*.08))
+  local maxSpin=q.pole and 2.8 or 5.2
+  local spin=math.max(.65,math.min(maxSpin,2.4*transferred*math.min(p.up,1.1)/(h*h)+hitSpd*(q.pole and .035 or .08)))
   local a={
     tile=q.tile,i=q.i,forest=q.tile.forestId,it=it,home=home,
     x=q.x,y=q.y,bx=base.x,by=base.y,bz=base.z,

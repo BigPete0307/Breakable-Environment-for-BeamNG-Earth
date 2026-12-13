@@ -1,4 +1,4 @@
-# Breakable Environment for BeamNG.Earth (Standalone v1.0.0)
+# Breakable Environment for BeamNG.Earth (Standalone v1.0.1)
 
 Standalone extraction of the native-physics destructible world originally built for
 Test Drive Unlimited: Earth (https://github.com/BigPete0307/Test-Drive-Unlimited---Earth---A-Beam.NG-Earth-Plug-In).

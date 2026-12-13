@@ -105,7 +105,7 @@ local function acquire(b,key,allowCreate)
 end
 
 local function acquireStump(b,key)
-  local e=acquire(b,key,true)
+  local e=acquire(b,key,false)
   if e then return e end
   local list=b.byKey[key]
   if not list then return nil end
@@ -126,19 +126,20 @@ local function acquireStump(b,key)
 end
 
 local order={
-  -- Phase 1: Core splinter + stump + branch kit (ready in ~0.2s)
+  -- Phase 1: Core splinter + stump + branch + roadside prop kit (pre-warmed early for zero impact lag!)
   'splinter_shard','splinter_chips','stump_oak','branch_oak',
+  'water_geyser','water_spray','water_spray','water_spray','water_spray','water_spray','water_spray',
+  'metal_debris','metal_debris','metal_debris','metal_debris',
+  'glass_shard','glass_shard','glass_shard','glass_shard',
+  'wood_plank','wood_plank','wood_plank','wood_plank',
+  'water_geyser',
   'splinter_shard','splinter_chips','splinter_shard','splinter_chips',
   'branch_oak','branch_oak','branch_oak',
   'stump_palm','branch_palm','branch_palm','branch_palm',
   'stump_fir','branch_fir','branch_fir','branch_fir',
   'stump_tropical','branch_tropical','branch_tropical','branch_tropical',
   'splinter_shard','splinter_chips','splinter_shard','splinter_chips',
-  -- Phase 2: Regional species & roadside infrastructure debris
-  'metal_debris','metal_debris','metal_debris','metal_debris',
-  'wood_plank','wood_plank','wood_plank','wood_plank',
-  'glass_shard','glass_shard','glass_shard','glass_shard',
-  'water_geyser','water_geyser','water_spray','water_spray','water_spray','water_spray',
+  -- Phase 2: Regional species
   'stump_birch','branch_birch','branch_birch','branch_birch',
   'branch_eucalyptus','branch_eucalyptus',
   'stump_juniper','branch_juniper','branch_juniper',
@@ -165,19 +166,19 @@ end
 
 local libraries={
   {'trunk_chopped','wood_splinters','east_coast_usa','trees/common',true},
+  {'eb_water_spray','eb_metal_dark',nil,'/art/shapes/earth_breakable/main.materials.json',false},
+  {'ind_metal_plates','ind_glass_transparent',nil,'/art/shapes/objects/main.materials.json',false},
   {'Oak_bark_01','oak_leaves_01','east_coast_usa','trees/trees_oak',true},
   {'m_palm_trunk','m_fanpalm_leaves','west_coast_usa','trees/trees_palm',true},
   {'fir_bark','fir_leaves','east_coast_usa','trees/trees_douglasfir',true},
   {'tro_tree_1_trunk','tro_tree_1_leaves','jungle_rock_island','trees/trees_tropical_1',true},
   {'Birch_Bark_01','Birch_Leaves_01','east_coast_usa','trees/trees_aspen',false},
   {'m_eucalyptus_bark','m_eucalyptus_foliage','west_coast_usa','trees/trees_eucalyptus',false},
-  {'juniper_bark','juniper_leave_01','Utah','trees/Juniper',false},
-  {'ind_metal_plates','ind_glass_transparent',nil,'/art/shapes/objects/main.materials.json',false},
-  {'eb_water_spray','eb_metal_dark',nil,'/art/shapes/earth_breakable/main.materials.json',false}
+  {'juniper_bark','juniper_leave_01','Utah','trees/Juniper',false}
 }
 
 function M.prime(b,speed)
-  if b.primeFailed or speed>.3 or not loadJsonMaterialsFile or not Sim then return false end
+  if b.primeFailed or speed>2.5 or not loadJsonMaterialsFile or not Sim then return false end
   local idx=b.library or 1
   local lib=libraries[idx]
   if not lib then return true end
@@ -212,11 +213,10 @@ function M.prepare(b,clock,speed,dt)
   local key=order[b.cursor]
   if not key then return end
   if speed>.35 then
-    if #b.active>0 then return end
-    if not b.loaded[key] and M.ready(b) then return end
+    if #b.active>0 or (b.slow or 0)>.008 then return end
   end
   b.cursor=b.cursor+1
-  b.next=clock+(speed>.35 and (b.loaded[key] and .05 or .16) or .020)
+  b.next=clock+(speed>.35 and (b.loaded[key] and .12 or .26) or .025)
   local ok,why=pcall(make,b,key)
   if not ok then b.failed=true;log('W','earth_breakable_pieces',tostring(why)) end
 end
@@ -275,7 +275,7 @@ local function freeActiveSlot(b,limit)
 end
 
 local function spawnDebris(b,key,px,py,pz,vx,vy,vz,ground,size,az,spin,drag,grav,life,delay,chip,sx,sy)
-  local e=acquire(b,key,true)
+  local e=acquire(b,key,false)
   if not e then return false end
   local air=(vz+math.sqrt(vz*vz+2*grav*math.max(0,pz-ground)))/grav
   local mat=e.mat
@@ -478,7 +478,7 @@ function M.burstProp(b,materialType,x,y,z,h,dx,dy,speed,seed)
       k1=resolveKey(b,'metal_debris','splinter_chips')
       k2=resolveKey(b,'glass_shard','metal_debris')
     end
-    local n=isShelter and (8+math.floor(hit*5)) or isHydrant and (7+math.floor(hit*4)) or isFence and (4+math.floor(hit*4)) or (5+math.floor(hit*5))
+    local n=isShelter and (6+math.floor(hit*4)) or isHydrant and (5+math.floor(hit*1.5)) or isFence and (4+math.floor(hit*3)) or (4+math.floor(hit*4))
     for i=1,n do
       if not freeActiveSlot(b,limit) then break end
       local key=(i%2==1) and k1 or k2
@@ -515,14 +515,14 @@ function M.burstProp(b,materialType,x,y,z,h,dx,dy,speed,seed)
     if isHydrant then
       local gKey=resolveKey(b,'water_geyser',nil)
       if gKey then
-        local e=acquire(b,gKey,true)
+        local e=acquire(b,gKey,false)
         if not e and #b.geysers>0 then
           local oldest=table.remove(b.geysers,1)
           releaseSlot(oldest.e)
           e=acquire(b,gKey,false)
         end
         if e then
-          b.geysers[#b.geysers+1]={e=e,x=x,y=y,z=z,t=0,life=6.8,h=.92+math.min(.32,hit*.32),phase=(seed or 1)*1.7}
+          b.geysers[#b.geysers+1]={e=e,x=x,y=y,z=z,t=0,life=6.8,h=.92+math.min(.32,hit*.32),phase=(seed or 1)*1.7,lastScaleH=-1,lastScaleR=-1}
           count=count+1
         end
       end
@@ -560,13 +560,17 @@ function M.update(b,dt)
         local rise=math.min(1,g.t*5.0)
         local fall=math.min(1,(g.life-g.t)*.95)
         local pulse=1+.06*math.sin(g.t*23+g.phase)+.04*math.cos(g.t*37)
-        local hNow=g.h*rise*fall*pulse
+        local hNow=math.max(.08,g.h*rise*fall*pulse)
         local rNow=(.65+.38*rise)*(.50+.50*fall)*(.95+.07*math.sin(g.t*19))
         local spin=g.t*8.5+g.phase
         local qz,qw=-math.sin(spin*.5),math.cos(spin*.5)
         local o=g.e.obj
-        _vScale:set(rNow,rNow,math.max(.08,hNow))
-        o:setScale(_vScale)
+        -- Throttle setScale() to avoid 120 Hz Torque3D bounds/octree rebuilds on translucent geysers
+        if not g.shown or math.abs(hNow-(g.lastScaleH or -1))>=.04 or math.abs(rNow-(g.lastScaleR or -1))>=.04 then
+          _vScale:set(rNow,rNow,hNow)
+          o:setScale(_vScale)
+          g.lastScaleH=hNow;g.lastScaleR=rNow
+        end
         o:setPosRot(g.x,g.y,g.z,0,0,qz,qw)
         if not g.shown then o:setHidden(false);g.shown=true end
       end
@@ -622,13 +626,13 @@ function M.update(b,dt)
       local qz=-(cx*cy*sz-sx*sy*cz)
       local qw=cx*cy*cz+sx*sy*sz
       local o=f.e.obj
-      if scale~=f.scale then
+      if not f.scale or math.abs(scale-f.scale)>=.035 then
         _vScale:set(scale,scale,scale)
         o:setScale(_vScale)
+        if not f.scale then o:setHidden(false) end
+        f.scale=scale
       end
       o:setPosRot(px,py,z,qx,qy,qz,qw)
-      if not f.scale then o:setHidden(false) end
-      f.scale=scale
     end
   end
 end
