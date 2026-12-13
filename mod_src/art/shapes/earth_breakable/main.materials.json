@@ -1,0 +1,50 @@
+{
+  "eb_water_spray": {
+    "name": "eb_water_spray",
+    "mapTo": "eb_water_spray",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.84,
+          0.95,
+          1.0,
+          0.72
+        ],
+        "roughnessFactor": 0.08,
+        "metallicFactor": 0.05,
+        "clearCoatFactor": 1.0,
+        "clearCoatRoughnessFactor": 0.05
+      },
+      {},
+      {},
+      {}
+    ],
+    "translucent": true,
+    "translucentBlendOp": "LerpAlpha",
+    "doubleSided": true,
+    "version": 1.5
+  },
+  "eb_metal_dark": {
+    "name": "eb_metal_dark",
+    "mapTo": "eb_metal_dark",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.09,
+          0.095,
+          0.105,
+          1.0
+        ],
+        "roughnessFactor": 0.42,
+        "metallicFactor": 0.65
+      },
+      {},
+      {},
+      {}
+    ],
+    "doubleSided": true,
+    "version": 1.5
+  }
+}

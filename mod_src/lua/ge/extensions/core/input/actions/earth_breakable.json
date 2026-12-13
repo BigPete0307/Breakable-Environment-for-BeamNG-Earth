@@ -1,0 +1,18 @@
+{
+  "earth_breakable_toggle_trees": {
+    "cat": "gameplay",
+    "order": 910,
+    "ctx": "tlua",
+    "onDown": "if extensions.earthBreakable then extensions.earthBreakable.toggleTrees() end",
+    "title": "Breakable Environment: Toggle Trees",
+    "desc": "Enable or disable native JBeam breakable trees on BeamNG.Earth"
+  },
+  "earth_breakable_toggle_props": {
+    "cat": "gameplay",
+    "order": 911,
+    "ctx": "tlua",
+    "onDown": "if extensions.earthBreakable then extensions.earthBreakable.toggleProps() end",
+    "title": "Breakable Environment: Toggle Poles, Lights, Fences & Hydrants",
+    "desc": "Enable or disable destructible street props on BeamNG.Earth"
+  }
+}

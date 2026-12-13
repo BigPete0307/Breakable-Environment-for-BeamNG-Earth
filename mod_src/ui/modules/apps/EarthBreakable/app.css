@@ -1,0 +1,36 @@
+.eb-root {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 20, 26, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #eef3f8;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.eb-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.eb-ver { font-size: 11px; color: #8fb4cf; }
+.eb-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.eb-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #b7c6d4;
+  font-size: 12px;
+  cursor: pointer;
+}
+.eb-btn.on {
+  border-color: rgba(94, 214, 150, 0.7);
+  background: rgba(94, 214, 150, 0.18);
+  color: #e9fff3;
+}
+.eb-btn:disabled { opacity: 0.5; cursor: default; }
+.eb-status { font-size: 11px; line-height: 1.35; color: #b5c6d6; overflow: hidden; text-overflow: ellipsis; }

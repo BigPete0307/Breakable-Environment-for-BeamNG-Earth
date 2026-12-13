@@ -1,0 +1,7 @@
+{
+ "Name": "Breakable Tree Physics Prop",
+ "Author": "BigPete0307 (from TDU Earth)",
+ "Type": "Prop",
+ "default_pc": "light",
+ "hidden": true
+}

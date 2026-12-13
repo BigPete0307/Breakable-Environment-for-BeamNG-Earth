@@ -1,0 +1,15 @@
+<div class="eb-root">
+  <div class="eb-head">
+    <strong>Breakable Environment</strong>
+    <span class="eb-ver">v{{state.version || '1.0.0'}}</span>
+  </div>
+  <div class="eb-toggles">
+    <button type="button" class="eb-btn" ng-class="{on:state.trees}" ng-disabled="state.yieldedToTdu" ng-click="toggleTrees()">
+      <span>Trees</span><strong>{{state.trees ? 'ON' : 'OFF'}}</strong>
+    </button>
+    <button type="button" class="eb-btn" ng-class="{on:state.props}" ng-disabled="state.yieldedToTdu" ng-click="toggleProps()">
+      <span>Poles / Props</span><strong>{{state.props ? 'ON' : 'OFF'}}</strong>
+    </button>
+  </div>
+  <div class="eb-status">{{state.status}}</div>
+</div>

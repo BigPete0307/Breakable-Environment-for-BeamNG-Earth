@@ -1,0 +1,18 @@
+{
+  "domElement": "<earth-breakable></earth-breakable>",
+  "name": "Breakable Environment",
+  "types": [
+    "ui.apps.categories.gameplay"
+  ],
+  "description": "Toggle and monitor standalone native JBeam breakable trees, poles, lights, fences, bus shelters, and hydrants on BeamNG.Earth.",
+  "css": {
+    "left": "16px",
+    "top": "16px",
+    "width": "320px",
+    "height": "148px"
+  },
+  "author": "BigPete0307",
+  "version": "1.0.0",
+  "directive": "earthBreakable",
+  "preserveAspectRatio": false
+}
