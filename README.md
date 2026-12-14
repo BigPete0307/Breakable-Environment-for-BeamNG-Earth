@@ -33,7 +33,7 @@ A standalone native-physics destructible world mod for **BeamNG.Earth** — turn
 
 ## Installation
 
-1. Download **`Breakable-Environment-for-BeamNG-Earth-1.0.2.zip`** from the **[Latest Release](https://github.com/BigPete0307/Breakable-Environment-for-BeamNG-Earth/releases/latest)**.
+1. Download **`Breakable-Environment-for-BeamNG-Earth-1.0.3.zip`** from the **[Latest Release](https://github.com/BigPete0307/Breakable-Environment-for-BeamNG-Earth/releases/latest)**.
 2. Drop the ZIP file directly into your BeamNG mods folder (do not extract it):
    ```text
    %LOCALAPPDATA%\BeamNG\BeamNG.drive\current\mods\
@@ -68,4 +68,4 @@ If you modify files inside `mod_src/`, run:
 ```bash
 python pack.py
 ```
-to rebuild `Breakable-Environment-for-BeamNG-Earth-1.0.2.zip`.
+to rebuild `Breakable-Environment-for-BeamNG-Earth-1.0.3.zip`.
