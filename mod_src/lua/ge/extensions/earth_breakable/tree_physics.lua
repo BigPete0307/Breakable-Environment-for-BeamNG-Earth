@@ -27,17 +27,16 @@ local function msg(level,text)
 end
 
 -- Species-aware structural classification:
--- - Giant trees (>= 20m) stay rooted.
+-- - Broad giant trees (>= 20m) stay rooted.
 -- - Bushes (tro_bush_*, Juniper_bush_*) always use light physics, never 480kg logs.
--- - Slender trees (palms, birches, dead snags) scale smoothly instead of jumping
---   to 1650kg oak mass at 10.1m.
+-- - Palm height includes a long narrow stem and crown. Even the tall
+--   fan palms use the medium trunk, with the light body for saplings.
 local function sturdiness(shape,group)
   local s=tostring(shape or ''):lower()
   local g=tostring(group or ''):lower()
   if s:find('_bush',1,true) or s:find('bush_',1,true) or s:find('generibush',1,true) then
     return 0 -- force light
   end
-  if s:find('palm',1,true) or g=='palm' then return .82 end
   if s:find('_dead',1,true) or s:find('_bare',1,true) or s:find('snag',1,true) then return .85 end
   if s:find('aspen',1,true) or s:find('birch',1,true) or g=='birch' then return .88 end
   if s:find('juniper',1,true) or s:find('olive',1,true) or s:find('cypress',1,true) then return .90 end
@@ -56,12 +55,32 @@ local mediumProps={
   eu_lamp_concrete=true,streetlight_high_mast=true
 }
 
+-- Narrow lower stems in Earth's catalogue, checked against the meshes at
+-- bumper/cabin height. Crown height alone makes a 20.2 m forest beech
+-- indistinguishable from the much thicker large beech and redwoods.
+local narrowStem = {
+  tree_aspen_forest_b=true, tree_aspen_small_a=true, tree_aspen_small_c=true,
+  tree_beech_forest_a=true, tree_beech_small_c=true, tree_beech_large_c=true,
+  tree_oak_dead_b=true, tree_oak_sml_a=true, tree_oak_sml_b=true,
+  oak_b=true, oak_c=true, oak_d=true, holm_oak_city_small=true, holm_oak_city_tall=true,
+  tree_douglasfir_small_a=true, tree_douglasfir_small_b=true,
+  tree_douglasfir_large_b=true, tree_douglasfir_large_c=true, tree_douglasfir_large_d=true,
+  pine_radiata_forest=true, pine_radiata_small=true, pine_radiata_weathered=true,
+  scots_pine=true, maritime_pine=true, maritime_pine_2=true,
+  cypress_tree=true, cork_oak_medium=true, s_poplar_large_02=true, eucalyptus_double=true
+}
+
 local function kind(h,shape,group)
   if poleProps[group] then return 'pole' end
   if mediumProps[group] then return 'medium' end
-  if h>=20 then return 'giant' end
   local k=sturdiness(shape,group)
   if k==0 then return 'light' end
+  local name=tostring(shape or ''):lower():match('([^/]+)$') or ''
+  name=name:gsub('%.c?dae$','')
+  if group=='palm' or name:find('palm',1,true) or narrowStem[name] or name:find('birch',1,true) then
+    return h<=6.7 and 'light' or 'medium'
+  end
+  if h>=20 then return 'giant' end
   local eff=h*k
   return eff<=5.5 and 'light' or eff<=10.5 and 'medium' or 'heavy'
 end
