@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MOD_SRC = ROOT / "mod_src"
-OUT_ZIP = ROOT / "Breakable-Environment-for-BeamNG-Earth-1.0.2.zip"
+OUT_ZIP = ROOT / "Breakable-Environment-for-BeamNG-Earth-1.0.3.zip"
 
 
 def main():
