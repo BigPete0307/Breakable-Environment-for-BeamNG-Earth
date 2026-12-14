@@ -1,4 +1,4 @@
--- Breakable Environment for BeamNG.Earth (Standalone v1.0.2)
+-- Breakable Environment for BeamNG.Earth (Standalone v1.0.3)
 -- Uses BeamNG's exact native stock meshes in true 6-DOF JBeam rigid-body motion,
 -- synchronized in onPreRender (zero 1-frame lag, zero width/size/texture pop),
 -- with jagged stumps, fresh-cut wood splinters, canopy leaves, and breakable
@@ -767,6 +767,13 @@ local function emitImpactFX(s,a,rx,ry,rz,ax,ay,az,dx,dy)
     Pieces.burstProp(s.pieces,'glass_shelter',rx,ry,rz,a.height,dx,dy,a.hitSpeed,a.i)
   elseif a.isHydrant then
     a.splintered=true
+    pcall(function()
+      if Engine and Engine.Audio and type(Engine.Audio.playOnce)=='function' then
+        local pos3=vec3(rx,ry,rz)
+        Engine.Audio.playOnce('AudioDefault3D','event:>Destruction>Vehicle>vehicle_part_impact',{position=pos3})
+        Engine.Audio.playOnce('AudioDefault3D','event:>Destruction>Vehicle>vehicle_part_break',{position=pos3})
+      end
+    end)
     Pieces.burstProp(s.pieces,'hydrant',rx,ry,rz,a.height,dx,dy,a.hitSpeed,a.i)
   elseif a.isFurn then
     a.splintered=true
@@ -940,12 +947,13 @@ local function beginFreeFall6DOF(a)
   local spd=math.sqrt(a.vx*a.vx+a.vy*a.vy+a.vz*a.vz)
   if spd>24 then local k=24/spd;a.vx,a.vy,a.vz=a.vx*k,a.vy*k,a.vz*k end
   local wspd=math.sqrt(a.wx*a.wx+a.wy*a.wy+a.wz*a.wz)
-  local maxW=a.isPole and 4.2 or 10
+  local maxW=a.isPole and 1.75 or 10
   if wspd>maxW then local k=maxW/wspd;a.wx,a.wy,a.wz=a.wx*k,a.wy*k,a.wz*k end
   -- Ensure a nearly-upright broken trunk starts tipping naturally in impact direction
   if wspd<.45 and a.b22>.25 then
-    a.wx=a.wx-a.dy*1.1
-    a.wy=a.wy+a.dx*1.1
+    local tip=a.isPole and .65 or 1.1
+    a.wx=a.wx-a.dy*tip
+    a.wy=a.wy+a.dx*tip
   end
   a.bounced=false
   a.freeAge=0
@@ -987,8 +995,8 @@ local function stepVisuals(s,tiles,p,dt)
           bz=gz
           if vz<-1.2 then vz=-vz*.18 else vz=0 end
         end
-        -- Physically scaled slender-rod gravity topple torque tau = (1.5*g / effH) * (Z x down)
-        local kT=14.715/effH
+        -- Physically scaled slender-rod gravity topple torque tau = (1.5*g / effH) * (Z x down); tall poles tip slower under higher rotational inertia
+        local kT=(a.isPole and 8.5 or 14.715)/effH
         local angDamp=math.exp(-step*(a.b22<.12 and 4.5 or .30))
         wx=(wx-a.b12*kT*step)*angDamp
         wy=(wy+a.b02*kT*step)*angDamp
