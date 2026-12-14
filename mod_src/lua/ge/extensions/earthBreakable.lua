@@ -59,7 +59,7 @@ local function buildStatePayload()
     statusText = (ok and type(txt) == 'string') and txt or 'Ready'
   end
   return {
-    version = '1.0.1',
+    version = '1.0.3',
     trees = cfg.trees,
     props = cfg.props,
     onEarth = isOnEarth(),
