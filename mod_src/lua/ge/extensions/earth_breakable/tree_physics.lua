@@ -5,7 +5,7 @@ local model='eb_tree_prop'
 local owned={}
 local types={
   light={mass=72,r=.115,h=3.25},
-  pole={mass=90,r=.115,h=9.0},
+  pole={mass=50,r=.115,h=9.0},
   medium={mass=480,r=.24,h=5.1},
   heavy={mass=5200,r=.445,h=12.5},
   giant={mass=6000,r=.56,h=7,fixed=true}
@@ -44,6 +44,7 @@ local function sturdiness(shape,group)
 end
 
 local poleProps={
+  pole=true,fr_wood_pole=true,eu_wood_pole=true,eu_lamp_concrete=true,
   streetlight=true,streetlight_straight_mast=true,streetlight_double_arm=true,
   streetlight_pedestrian=true,eu_lamp_steel=true,fr_lantern=true,polelamp=true,
   signal=true,signal_left=true,
@@ -51,8 +52,7 @@ local poleProps={
   rrgate=true,rrgate_l=true,rrgate_eu=true,rrgate_eu_l=true
 }
 local mediumProps={
-  pole=true,hvpole=true,fr_wood_pole=true,eu_wood_pole=true,pole_concrete_recessed=true,
-  eu_lamp_concrete=true,streetlight_high_mast=true
+  hvpole=true,pole_concrete_recessed=true,streetlight_high_mast=true
 }
 
 -- Narrow lower stems in Earth's catalogue, checked against the meshes at
@@ -77,7 +77,10 @@ local function kind(h,shape,group)
   if k==0 then return 'light' end
   local name=tostring(shape or ''):lower():match('([^/]+)$') or ''
   name=name:gsub('%.c?dae$','')
-  if group=='palm' or name:find('palm',1,true) or narrowStem[name] or name:find('birch',1,true) then
+  if group=='palm' or name:find('palm',1,true) then
+    return h<=6.5 and 'light' or h<=12.5 and 'medium' or 'heavy'
+  end
+  if narrowStem[name] or name:find('birch',1,true) then
     return h<=6.7 and 'light' or 'medium'
   end
   if h>=20 then return 'giant' end
@@ -539,6 +542,7 @@ function M.update(s,tiles,t,p,follow6DOF,onShock,doVisuals,timberBonus,onGiantCl
                 keep=follow6DOF(s,tiles,a,lx,ly,lz,r00,r10,r20,r01,r11,r21,r02,r12,r22,moved,s.dt)
               end
               if not keep or
+                 (q.pole and a.fallen and age>.22) or
                  (a.view and a.view.stillSince and s.clock-a.view.stillSince>.14 and dist>p.length+a.u.h+1.5) or
                  (age>2.4 and dist>a.u.h+10) or (age>6.5 and dist>p.length+a.u.h+1.5) then
                 park(a)
