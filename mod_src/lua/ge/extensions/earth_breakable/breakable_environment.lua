@@ -1,4 +1,4 @@
--- Breakable Environment for BeamNG.Earth (Standalone v1.0.0)
+-- Breakable Environment for BeamNG.Earth (Standalone v1.0.2)
 -- Uses BeamNG's exact native stock meshes in true 6-DOF JBeam rigid-body motion,
 -- synchronized in onPreRender (zero 1-frame lag, zero width/size/texture pop),
 -- with jagged stumps, fresh-cut wood splinters, canopy leaves, and breakable
@@ -522,7 +522,7 @@ local function warmNativePool(s,t)
   local list=s.targets
   for i=1,#list do
     local q=list[i]
-    if (q.tree and (q.actualH or q.h)<20) or q.pole or q.fence or q.furn then
+    if (q.tree and not Physics.dimensions(q.actualH or q.h,q.shape,q.group).fixed) or q.pole or q.fence or q.furn then
       local raw=q.shape or (q.tile.madeShape and q.tile.madeShape[q.i])
       if raw then
         local canon=canonicalShape(s,raw)
