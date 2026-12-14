@@ -221,7 +221,34 @@ function M.prepare(b,clock,speed,dt)
   if not ok then b.failed=true;log('W','earth_breakable_pieces',tostring(why)) end
 end
 
+local function stopGeyserSound(g)
+  if g and g.sfx then
+    pcall(function() g.sfx:stop(); g.sfx:delete() end)
+    g.sfx=nil
+  end
+end
+local function startGeyserSound(x,y,z)
+  if not Sim or type(createObject)~='function' or type(vec3)~='function' then return nil end
+  local ok,e=pcall(function()
+    local sfx=Sim.upcast(createObject('SFXEmitter'))
+    if not sfx then return nil end
+    sfx:setPosition(vec3(x,y,z+1.5))
+    sfx:setField('track',0,'event:>Ambient>Water>River')
+    sfx:setField('isLooping',0,'1')
+    sfx:setField('is3D',0,'1')
+    sfx:setField('referenceDistance',0,'12')
+    sfx:setField('maxDistance',0,'70')
+    sfx:setField('volume',0,'1.0')
+    sfx.canSave=false
+    sfx:registerObject(Sim.getUniqueName('EBHydrantWater'))
+    sfx:play()
+    return sfx
+  end)
+  return ok and e or nil
+end
+
 function M.clear(b)
+  for i=1,#(b.geysers or {}) do stopGeyserSound(b.geysers[i]) end
   for i=1,#b.pool do pcall(function() b.pool[i].obj:delete() end) end
   b.pool={};b.byKey={};b.active={};b.geysers={}
 end
@@ -518,11 +545,13 @@ function M.burstProp(b,materialType,x,y,z,h,dx,dy,speed,seed)
         local e=acquire(b,gKey,false)
         if not e and #b.geysers>0 then
           local oldest=table.remove(b.geysers,1)
+          stopGeyserSound(oldest)
           releaseSlot(oldest.e)
           e=acquire(b,gKey,false)
         end
         if e then
-          b.geysers[#b.geysers+1]={e=e,x=x,y=y,z=z,t=0,life=6.8,h=.92+math.min(.32,hit*.32),phase=(seed or 1)*1.7,lastScaleH=-1,lastScaleR=-1}
+          local sfx=startGeyserSound(x,y,z)
+          b.geysers[#b.geysers+1]={e=e,sfx=sfx,x=x,y=y,z=z,t=0,life=6.8,h=.92+math.min(.32,hit*.32),phase=(seed or 1)*1.7,lastScaleH=-1,lastScaleR=-1}
           count=count+1
         end
       end
@@ -552,6 +581,7 @@ function M.update(b,dt)
       local g=geysers[i]
       g.t=g.t+dt
       if g.t>=g.life then
+        stopGeyserSound(g)
         releaseSlot(g.e)
         local last=#geysers
         if i~=last then geysers[i]=geysers[last] end
@@ -559,6 +589,7 @@ function M.update(b,dt)
       else
         local rise=math.min(1,g.t*5.0)
         local fall=math.min(1,(g.life-g.t)*.95)
+        if g.sfx and fall<1 then pcall(function() g.sfx:setVolume(math.max(0.05,fall)) end) end
         local pulse=1+.06*math.sin(g.t*23+g.phase)+.04*math.cos(g.t*37)
         local hNow=math.max(.08,g.h*rise*fall*pulse)
         local rNow=(.65+.38*rise)*(.50+.50*fall)*(.95+.07*math.sin(g.t*19))
