@@ -5089,7 +5089,7 @@
     "posZ"
    ],
    {
-    "nodeWeight": 2.0,
+    "nodeWeight": 1.6,
     "collision": true,
     "selfCollision": false,
     "nodeMaterial": "|NM_METAL",
@@ -5241,7 +5241,7 @@
     4.25
    ],
    {
-    "nodeWeight": 3.5
+    "nodeWeight": 0.85
    },
    [
     "b6_0",
@@ -6080,7 +6080,7 @@
     "breakGroup": "root",
     "beamSpring": 150000,
     "beamDamp": 65,
-    "beamStrength": 1000,
+    "beamStrength": 650,
     "beamDeform": "FLT_MAX"
    },
    [
