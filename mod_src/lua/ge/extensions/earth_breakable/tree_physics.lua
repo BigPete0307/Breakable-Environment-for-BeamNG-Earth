@@ -5,7 +5,7 @@ local model='eb_tree_prop'
 local owned={}
 local types={
   light={mass=72,r=.115,h=3.25},
-  pole={mass=50,r=.115,h=9.0},
+  pole={mass=48.6,r=.115,h=9.0},
   medium={mass=480,r=.24,h=5.1},
   heavy={mass=5200,r=.445,h=12.5},
   giant={mass=6000,r=.56,h=7,fixed=true}
